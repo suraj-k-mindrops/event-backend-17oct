@@ -1,0 +1,185 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Location {
+  location_id Int    @id @default(autoincrement())
+  city        String @db.VarChar(100)
+  state       String @db.VarChar(100)
+  country     String @db.VarChar(100)
+  pincode     String @db.VarChar(10)
+
+  venues            Venue[]
+  logisticsServices LogisticsService[]
+  cateringServices  CateringService[]
+  securityAgencies  SecurityAgency[]
+  vendors           Vendor[]
+  giftShops         GiftShop[]
+  djServices        DjService[]
+  photographers     Photographer[]
+}
+
+model EventType {
+  event_type_id Int    @id @default(autoincrement())
+  name          String @db.VarChar(100)
+  description   String @db.Text
+
+  venueEventTypes VenueEventType[]
+}
+
+model Venue {
+  venue_id    Int     @id @default(autoincrement())
+  name        String  @db.VarChar(150)
+  type        String  @db.VarChar(100)
+  capacity    Int
+  price_range String  @db.VarChar(100)
+  contact     String  @db.VarChar(50)
+  address     String  @db.Text
+  latitude    Decimal? @db.Decimal(10, 6)
+  longitude   Decimal? @db.Decimal(10, 6)
+  location_id Int
+  rating      Decimal? @db.Decimal(2, 1)
+  description String  @db.Text
+  images      Json?
+
+  location         Location           @relation(fields: [location_id], references: [location_id])
+  venueEventTypes  VenueEventType[]
+  venueServicesMap VenueServiceMap[]
+}
+
+model VenueEventType {
+  id            Int @id @default(autoincrement())
+  venue_id      Int
+  event_type_id Int
+
+  venue     Venue     @relation(fields: [venue_id], references: [venue_id])
+  eventType EventType @relation(fields: [event_type_id], references: [event_type_id])
+}
+
+model LogisticsService {
+  logistics_id Int     @id @default(autoincrement())
+  name         String  @db.VarChar(150)
+  service_type String  @db.VarChar(100)
+  contact      String  @db.VarChar(50)
+  address      String  @db.Text
+  location_id  Int
+  rating       Decimal? @db.Decimal(2, 1)
+  price_range  String  @db.VarChar(100)
+  availability Boolean
+  description  String  @db.Text
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model CateringService {
+  catering_id     Int     @id @default(autoincrement())
+  name            String  @db.VarChar(150)
+  cuisine_type    String  @db.VarChar(100)
+  capacity        Int
+  price_per_plate Decimal @db.Decimal(10, 2)
+  contact         String  @db.VarChar(50)
+  address         String  @db.Text
+  location_id     Int
+  rating          Decimal? @db.Decimal(2, 1)
+  description     String  @db.Text
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model SecurityAgency {
+  agency_id      Int     @id @default(autoincrement())
+  name           String  @db.VarChar(150)
+  specialization String  @db.VarChar(100)
+  guard_count    Int
+  contact        String  @db.VarChar(50)
+  address        String  @db.Text
+  location_id    Int
+  price_range    String  @db.VarChar(100)
+  rating         Decimal? @db.Decimal(2, 1)
+  description    String  @db.Text
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model Vendor {
+  vendor_id   Int     @id @default(autoincrement())
+  name        String  @db.VarChar(150)
+  category    String  @db.VarChar(100)
+  contact     String  @db.VarChar(50)
+  address     String  @db.Text
+  location_id Int
+  price_range String  @db.VarChar(100)
+  rating      Decimal? @db.Decimal(2, 1)
+  description String  @db.Text
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model GiftShop {
+  giftshop_id Int     @id @default(autoincrement())
+  name        String  @db.VarChar(150)
+  speciality  String  @db.VarChar(100)
+  contact     String  @db.VarChar(50)
+  address     String  @db.Text
+  location_id Int
+  price_range String  @db.VarChar(100)
+  rating      Decimal? @db.Decimal(2, 1)
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model DjService {
+  dj_id            Int     @id @default(autoincrement())
+  name             String  @db.VarChar(150)
+  genre            String  @db.VarChar(100)
+  experience_years Int
+  contact          String  @db.VarChar(50)
+  address          String  @db.Text
+  location_id      Int
+  price_range      String  @db.VarChar(100)
+  rating           Decimal? @db.Decimal(2, 1)
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model Photographer {
+  photographer_id  Int     @id @default(autoincrement())
+  name             String  @db.VarChar(150)
+  specialization   String  @db.VarChar(100)
+  experience_years Int
+  contact          String  @db.VarChar(50)
+  address          String  @db.Text
+  location_id      Int
+  price_range      String  @db.VarChar(100)
+  rating           Decimal? @db.Decimal(2, 1)
+
+  location Location @relation(fields: [location_id], references: [location_id])
+}
+
+model VenueServiceMap {
+  id           Int          @id @default(autoincrement())
+  venue_id     Int
+  service_type ServiceType
+  service_id   Int
+  distance_km  Decimal?     @db.Decimal(5, 2)
+
+  venue Venue @relation(fields: [venue_id], references: [venue_id])
+}
+
+enum ServiceType {
+  logistics
+  catering
+  security
+  vendor
+  giftshop
+  dj
+  photographer
+}
